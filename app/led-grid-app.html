@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#06060b">
+<title>Light Grid</title>
+<style>
+:root{--bg:#06060b;--fg:#f4f4f8;--mut:#9a9ab0;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.09);
+  --a1:#2ef2b5;--a2:#7b5cff;--grad:linear-gradient(135deg,#f00,#0f0,#00f);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.blob{position:absolute;width:75vmax;height:75vmax;border-radius:50%;filter:blur(80px);opacity:.26;transition:background 1.2s}
+.b1{background:var(--a1);top:-32vmax;left:-28vmax;animation:d1 22s ease-in-out infinite alternate}
+.b2{background:var(--a2);bottom:-38vmax;right:-30vmax;animation:d2 27s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(18vmax,24vmax) scale(1.15)}}
+@keyframes d2{to{transform:translate(-22vmax,-16vmax) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.blob{animation:none}}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 36px)}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0}
+.status{margin:2px 0 0;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:#777;flex:none}
+.ok .dot{background:#3ee07a;box-shadow:0 0 8px #3ee07a}.demo .dot{background:#f5b83d}.off .dot{background:#ff5a5a}
+.hbtns{display:flex;gap:10px}
+.icon,.power{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:.25s}
+.icon svg,.power svg{width:21px;height:21px}
+.power.on{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent;color:#05050a;box-shadow:0 6px 24px -6px var(--a1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.stage{padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#grid{width:100%;max-width:330px;aspect-ratio:1;display:block;transition:opacity .4s}
+.now{font-size:14px;color:var(--mut)}.now b{color:var(--fg);font-weight:600}
+.sliders{margin-top:14px;padding:4px 18px}
+.slider{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 0 8px;column-gap:8px}
+.slider+.slider{border-top:1px solid var(--line)}
+.slider .lbl{font-size:15px;font-weight:500}.slider .val{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px}
+input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;
+  background:linear-gradient(90deg,var(--a1),var(--a2)) 0/var(--p,50%) 100% no-repeat,rgba(255,255,255,.1)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-9px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:rgba(255,255,255,.1)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600;margin:26px 4px 10px}
+.fxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fx{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 4px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:8px;font-size:13px;font-weight:500;transition:transform .15s,border-color .25s,box-shadow .25s}
+.fx:active{transform:scale(.95)}
+.badge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--grad);color:#fff;transition:background .6s}
+.badge svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.fx.on{border-color:var(--a1);box-shadow:0 0 0 1px var(--a1),0 10px 30px -12px var(--a1)}
+.pals{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:4px 16px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.pals::-webkit-scrollbar{display:none}
+.pal{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--mut);scroll-snap-align:start;width:62px}
+.pal i{width:58px;height:58px;border-radius:50%;background:var(--sw);border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);transition:border-color .2s}
+.pal.on{color:var(--fg)}.pal.on i{border-color:#fff}
+.custom{margin-top:8px;padding:14px 18px;display:flex;justify-content:space-around}
+.custom[hidden]{display:none}
+.custom label{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+input[type=color]{-webkit-appearance:none;appearance:none;width:52px;height:52px;border:0;border-radius:50%;padding:0;background:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:2px solid rgba(255,255,255,.3);border-radius:50%}
+.connect{margin-top:14px;padding:16px 18px}
+.connect[hidden]{display:none}
+.connect p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px}
+.field{flex:1;min-width:0;padding:13px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit}
+.btn{padding:0 18px;border-radius:12px;font-weight:600;background:linear-gradient(135deg,var(--a1),var(--a2));color:#05050a}
+.sheet{position:fixed;inset:0;z-index:10;visibility:hidden;transition:visibility 0s .3s}
+.sheet.open{visibility:visible;transition:none}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}
+.sheet.open .scrim{opacity:1}
+.panel{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:rgba(18,18,28,.94);
+  -webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);border-radius:28px 28px 0 0;
+  padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+  border-top:1px solid var(--line);max-height:88vh;overflow:auto}
+.sheet.open .panel{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:rgba(255,255,255,.2);margin:0 auto 6px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:20px 0 10px;font-weight:600}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme{border-radius:16px;padding:10px;background:var(--card);border:1px solid var(--line);font-size:13px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.theme i{width:100%;height:34px;border-radius:10px;background:var(--sw)}
+.theme.on{border-color:#fff}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:0}
+dt{color:var(--mut)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.wide{width:100%;padding:14px;border-radius:14px;font-weight:600;margin-top:10px;background:var(--card);border:1px solid var(--line)}
+.danger{color:#ff6b6b;background:rgba(255,80,80,.1);border-color:rgba(255,80,80,.2)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin-top:14px;border-radius:16px}
+.tab{padding:10px 0;border-radius:12px;font-size:14px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;transition:.25s}
+.tab svg{width:17px;height:17px}
+.tab.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#05050a;box-shadow:0 6px 20px -8px var(--a1)}
+[hidden]{display:none!important}
+.editor{padding:16px;display:flex;flex-direction:column;gap:14px;margin-top:14px}
+#paint{width:100%;max-width:300px;aspect-ratio:1;align-self:center;touch-action:none;border-radius:14px;display:block}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sw{width:34px;height:34px;border-radius:50%;background:var(--c);border:2px solid rgba(255,255,255,.18);transition:transform .15s}
+.sw.on{border-color:#fff;transform:scale(1.12)}
+.sw.erase{background:repeating-linear-gradient(45deg,#222 0 4px,#333 4px 8px)}
+.swpick{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.swpick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tool{padding:10px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;overflow:hidden}
+.tool svg{width:19px;height:19px}
+.tool.on{border-color:var(--a1);color:var(--a1)}
+.tool input{position:absolute;inset:0;opacity:0}
+.gallery{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.gallery::-webkit-scrollbar{display:none}
+.thumb{flex:0 0 auto;position:relative}
+.thumb canvas{width:56px;height:56px;border-radius:12px;display:block;border:1px solid var(--line);background:#000}
+.thumb .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#2a2a36;font-size:13px;line-height:22px;text-align:center;border:1px solid var(--line)}
+.opts{padding:4px 18px;margin-top:14px}
+.opt{display:flex;align-items:center;justify-content:space-between;padding:13px 0;gap:12px;font-size:15px}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt small{display:block;color:var(--mut);font-size:12px}
+.switch{position:relative;width:51px;height:31px;flex:none}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch span{position:absolute;inset:0;border-radius:31px;background:rgba(255,255,255,.16);transition:.25s}
+.switch span::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.switch input:checked+span{background:linear-gradient(135deg,var(--a1),var(--a2))}
+.switch input:checked+span::after{transform:translateX(20px)}
+.seg{display:inline-flex;background:rgba(255,255,255,.07);border-radius:10px;padding:3px}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button.on{background:rgba(255,255,255,.16);color:var(--fg)}
+select.field{flex:none;max-width:56%;padding:9px 10px;font-size:14px;-webkit-appearance:none;appearance:none}
+.clocknow{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:center;padding:16px 0 4px}
+.clockdate{text-align:center;color:var(--mut);font-size:14px;padding-bottom:14px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);background:rgba(30,30,42,.96);
+  padding:11px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center;z-index:20;border:1px solid var(--line)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="bg"><i class="blob b1"></i><i class="blob b2"></i></div>
+<main>
+  <header>
+    <div>
+      <h1>Light Grid</h1>
+      <p id="status" class="status"><span class="dot"></span><span id="statusText">Connecting…</span></p>
+    </div>
+    <div class="hbtns">
+      <button id="lookBtn" class="icon" aria-label="Look and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button>
+      <button id="power" class="power" aria-label="Power"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
+    </div>
+  </header>
+
+  <section class="card stage">
+    <canvas id="grid" aria-label="Live view of the LED grid"></canvas>
+    <div class="now"><b id="nowEffect">—</b> · <span id="nowPalette">—</span></div>
+  </section>
+
+  <section class="card connect" id="connect" hidden>
+    <p id="connectMsg">Can't reach the grid. Make sure your phone is on the same WiFi, then enter the board's address.</p>
+    <div class="row">
+      <input id="host" class="field" placeholder="ledgrid.local or 192.168.1.50" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+      <button id="connectBtn" class="btn">Connect</button>
+    </div>
+  </section>
+
+  <nav class="card tabs" id="tabs">
+    <button class="tab" data-m="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9c3-4 6 4 9 0s6 4 9 0M3 15c3-4 6 4 9 0s6 4 9 0"/></svg>Effects</button>
+    <button class="tab" data-m="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Picture</button>
+    <button class="tab" data-m="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
+  </nav>
+
+  <section class="card sliders">
+    <label class="slider"><span class="lbl">Brightness</span><span class="val" id="brightVal"></span>
+      <input type="range" id="bright" min="1" max="100"></label>
+    <label class="slider" id="speedRow"><span class="lbl" id="speedLbl">Speed</span><span class="val" id="speedVal"></span>
+      <input type="range" id="speed" min="1" max="100"></label>
+  </section>
+
+  <!-- Picture mode -->
+  <div id="picturePanel" hidden>
+    <section class="card editor">
+      <canvas id="paint" aria-label="Picture editor, 8 by 8 pixels"></canvas>
+      <div class="swatches" id="swatches"></div>
+      <div class="tools">
+        <button class="tool on" data-tool="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg>Draw</button>
+        <button class="tool" data-tool="fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l7-7 7 7-7 7z"/><path d="M20 17c0 1.5-1 2.5-1.5 2.5S17 18.5 17 17s1.5-3 1.5-3 1.5 1.5 1.5 3z"/></svg>Fill</button>
+        <button class="tool" id="photoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo<input type="file" id="photo" accept="image/*"></button>
+        <button class="tool" id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Clear</button>
+      </div>
+    </section>
+    <h2>My pictures</h2>
+    <section class="gallery" id="gallery"></section>
+    <button class="wide" id="saveBtn">Save to My pictures</button>
+  </div>
+
+  <!-- Clock mode -->
+  <div id="clockPanel" hidden>
+    <section class="card">
+      <div class="clocknow" id="clockNow">--:--</div>
+      <div class="clockdate" id="clockDate">Waiting for internet time…</div>
+    </section>
+    <section class="card opts">
+      <div class="opt"><span>Style</span><span class="seg" id="clockStyle"><button data-v="0">Scrolling</button><button data-v="1">Big digits</button></span></div>
+      <label class="opt"><span>24-hour time</span><span class="switch"><input type="checkbox" id="clock24"><span></span></span></label>
+      <label class="opt"><span>Show date<small>Scrolling style only</small></span><span class="switch"><input type="checkbox" id="clockDateOn"><span></span></span></label>
+      <label class="opt"><span>Effect behind the clock<small>Uses the effect from the Effects tab</small></span><span class="switch"><input type="checkbox" id="clockBg"><span></span></span></label>
+      <div class="opt"><span>Time zone</span><select class="field" id="tzSel"></select></div>
+    </section>
+  </div>
+
+  <!-- Effects mode -->
+  <div id="effectsPanel">
+    <h2>Effects</h2>
+    <section class="fxgrid" id="fx"></section>
+  </div>
+
+  <div id="coloursPanel">
+    <h2>Colours</h2>
+    <section class="pals" id="pals"></section>
+    <section class="card custom" id="custom" hidden>
+      <label><input type="color" id="c0">Colour 1</label>
+      <label><input type="color" id="c1">Colour 2</label>
+      <label><input type="color" id="c2">Colour 3</label>
+    </section>
+  </div>
+</main>
+
+<div class="sheet" id="sheet">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <h3>App look</h3>
+    <div class="themes" id="themes"></div>
+    <h3>Grid address</h3>
+    <div class="row">
+      <input id="host2" class="field" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="url">
+      <button id="connectBtn2" class="btn">Connect</button>
+    </div>
+    <h3>Device</h3>
+    <dl id="dev"></dl>
+    <button id="forget" class="wide danger">Forget WiFi network</button>
+    <p class="hint">Forgetting WiFi restarts the grid in setup mode. Join the “LED-Grid-Setup” WiFi on your phone to set it up again.</p>
+    <button id="closeSheet" class="wide">Done</button>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const svg = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS = {
+  'Plasma': '<path d="M3 9c3-4 6 4 9 0s6 4 9 0M3 15c3-4 6 4 9 0s6 4 9 0"/>',
+  'Aurora': '<path d="M4 20V10c2-5 4 5 6 0v10M14 20V7c2-4 4 4 6 0v13"/>',
+  'Fire': '<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 4 1-3 0-6 0-8z"/>',
+  'Ripples': '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="10"/>',
+  'Vortex': '<path d="M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-4 6 6 0 1 1 6 6 8 8 0 1 1-8-8"/>',
+  'Rain': '<path d="M6 3v7M12 6v11M18 4v8M6 14v3M18 16v4"/>',
+  'Twinkle': '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>',
+  'Lava Lamp': '<circle cx="9" cy="8" r="4"/><circle cx="16" cy="15" r="3"/><circle cx="8" cy="18" r="2"/>',
+  'Prism': '<path d="M12 3l9 17H3z"/><path d="M12 3v17"/>'
+};
+const THEMES = [
+  ['match', 'Match LEDs', null, null], ['aurora', 'Aurora', '#2ef2b5', '#7b5cff'], ['sunset', 'Sunset', '#ff8a3d', '#ff3d8b'],
+  ['neon', 'Neon', '#ff2fd2', '#2fd8ff'], ['ocean', 'Ocean', '#3da2ff', '#2ff0e0'], ['mono', 'Mono', '#f4f4f4', '#7c7c90']
+];
+const DEMO = {
+  on: true, effect: 0, palette: 0, brightness: 40, speed: 45, custom: ['#ff008c', '#00beff', '#ffaa00'],
+  effects: ['Plasma', 'Aurora', 'Fire', 'Ripples', 'Vortex', 'Rain', 'Twinkle', 'Lava Lamp', 'Prism'],
+  palettes: [
+    {name: 'Rainbow', colors: ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff']},
+    {name: 'Ocean', colors: ['#000a28', '#003caa', '#00aaaa', '#5adcff', '#005ad2']},
+    {name: 'Sunset', colors: ['#320046', '#d2145a', '#ff5a00', '#ffbe28', '#820a64']},
+    {name: 'Forest', colors: ['#002305', '#0a8219', '#82d200', '#00642d', '#284600']},
+    {name: 'Lava', colors: ['#190000', '#aa0000', '#ff3c00', '#ffaf00', '#780a00']},
+    {name: 'Aurora', colors: ['#001932', '#00d278', '#0078ff', '#9600ff', '#00ffb4']},
+    {name: 'Neon', colors: ['#ff0096', '#7800ff', '#00c8ff', '#00ff78', '#ff003c']},
+    {name: 'Ice', colors: ['#001446', '#50a0ff', '#e1f0ff', '#3c78e1', '#003c96']},
+    {name: 'Custom', colors: ['#ff008c', '#00beff', '#ffaa00']}
+  ],
+  device: {ip: '—', ssid: '—', rssi: 0, host: 'ledgrid.local', budget_ma: 400, uptime: 0}
+};
+
+const store = {
+  get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+let host = store.get('host', 'ledgrid.local');
+let theme = store.get('theme', 'match');
+let st = JSON.parse(JSON.stringify(DEMO));
+let mode = 'connecting';            // ok | demo | off | connecting
+let frame = new Uint8Array(192), fails = 0, dragging = false, built = false, pollGen = 0;
+const cv = $('#grid'), ctx = cv.getContext('2d');
+
+const base = () => /^https?:\/\//.test(host) ? host.replace(/\/$/, '') : 'http://' + host;
+async function req(path, ms = 2500) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(base() + path, {cache: 'no-store', signal: ac.signal}); if (!r.ok) throw new Error(r.status); return r; }
+  finally { clearTimeout(t); }
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const grad = cols => `linear-gradient(135deg,${(cols.length > 1 ? cols : [cols[0], cols[0]]).join(',')})`;
+const ring = cols => `conic-gradient(${[...cols, cols[0]].join(',')})`;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
+
+// ---------- building and rendering the UI ----------
+function build() {
+  $('#fx').innerHTML = st.effects.map((n, i) => `<button class="fx" data-i="${i}"><span class="badge">${svg(ICONS[n] || ICONS.Plasma)}</span>${esc(n)}</button>`).join('');
+  $('#pals').innerHTML = st.palettes.map((p, i) => `<button class="pal" data-i="${i}"><i></i>${esc(p.name)}</button>`).join('');
+  $('#themes').innerHTML = THEMES.map(([id, name]) => `<button class="theme" data-t="${id}"><i></i>${name}</button>`).join('');
+  built = true;
+}
+function setSlider(id, v, suffix) {
+  const el = $('#' + id);
+  el.value = v;
+  el.style.setProperty('--p', ((v - el.min) / (el.max - el.min) * 100) + '%');
+  $('#' + id + 'Val').textContent = v + suffix;
+}
+function applyTheme() {
+  let [, , a, b] = THEMES.find(t => t[0] === theme) || THEMES[0];
+  if (!a) { const c = st.palettes[st.palette].colors; a = c[1] || c[0]; b = c[2] || c[c.length - 1]; }
+  document.documentElement.style.setProperty('--a1', a);
+  document.documentElement.style.setProperty('--a2', b);
+  document.querySelectorAll('.theme').forEach(el => {
+    const t = THEMES.find(x => x[0] === el.dataset.t);
+    const sw = t[2] ? grad([t[2], t[3]]) : grad(st.palettes[st.palette].colors);
+    el.querySelector('i').style.setProperty('--sw', sw);
+    el.classList.toggle('on', el.dataset.t === theme);
+  });
+}
+function render() {
+  if (!built) build();
+  const p = st.palettes[st.palette] || st.palettes[0];
+  $('#power').classList.toggle('on', !!st.on);
+  $('#nowEffect').textContent = st.effects[st.effect] || '—';
+  $('#nowPalette').textContent = p.name;
+  if (!dragging) { setSlider('bright', st.brightness, '%'); setSlider('speed', st.speed, ''); }
+  document.querySelectorAll('.fx').forEach((b, i) => b.classList.toggle('on', i === st.effect));
+  document.querySelectorAll('.pal').forEach((b, i) => {
+    b.classList.toggle('on', i === st.palette);
+    b.querySelector('i').style.setProperty('--sw', ring(st.palettes[i].colors));
+  });
+  document.documentElement.style.setProperty('--grad', grad(p.colors));
+  $('#custom').hidden = p.name !== 'Custom';
+  st.custom.forEach((c, i) => { const el = $('#c' + i); if (document.activeElement !== el) el.value = c; });
+  cv.style.opacity = st.on ? 1 : .55;
+  applyTheme();
+  const d = st.device || {};
+  const sig = d.rssi ? `${d.rssi} dBm (${d.rssi > -60 ? 'strong' : d.rssi > -75 ? 'good' : 'weak'})` : '—';
+  $('#dev').innerHTML = [['Address', host], ['IP', d.ip], ['WiFi', d.ssid], ['Signal', sig],
+    ['LED power cap', d.budget_ma ? d.budget_ma + ' mA' : '—'], ['Up time', d.uptime ? fmtTime(d.uptime) : '—']]
+    .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v ?? '—')}</dd>`).join('');
+  $('#host2').value = host;
+  if (mode === 'demo') buildLut();
+  renderMode();
+}
+const fmtTime = s => s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
+function setStatus(m) {
+  mode = m;
+  $('#status').className = 'status ' + m;
+  $('#statusText').textContent = {
+    ok: 'Connected · ' + host, demo: 'Preview only · not connected', off: 'Lost the grid · retrying…', connecting: 'Connecting to ' + host + '…'
+  }[m];
+  $('#connect').hidden = !(m === 'demo' || m === 'off');
+  if (m !== 'ok') $('#host').value = host;
+}
+
+// ---------- the live grid view ----------
+function draw() {
+  const size = cv.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(size * dpr);
+  if (!W) return;
+  if (cv.width !== W) { cv.width = cv.height = W; }
+  const c = W / 8, k = 0.5 + 0.5 * st.brightness / 100;
+  ctx.clearRect(0, 0, W, W);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const i = (y * 8 + x) * 3, cx = (x + .5) * c, cy = (y + .5) * c;
+    const r = frame[i] * k | 0, g = frame[i + 1] * k | 0, b = frame[i + 2] * k | 0;
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,.045)';
+    ctx.beginPath(); ctx.arc(cx, cy, c * .36, 0, 7); ctx.fill();
+    if (r + g + b > 6) {
+      ctx.shadowColor = ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.shadowBlur = c * .7;
+      ctx.beginPath(); ctx.arc(cx, cy, c * .33, 0, 7); ctx.fill();
+    }
+  }
+}
+
+// ---------- preview when not connected (plasma, same maths as the board) ----------
+let lut = [], T = 0, lastTs = 0, onLevel = 1;
+function buildLut() {
+  const cs = st.palettes[st.palette].colors.map(h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; });
+  const n = cs.length; lut = [];
+  for (let i = 0; i < 256; i++) { const pos = i * n / 256, a = Math.floor(pos), f = pos - a, A = cs[a % n], B = cs[(a + 1) % n]; lut.push(A.map((v, j) => v + (B[j] - v) * f)); }
+}
+function demoLoop(ts) {
+  if (mode !== 'demo' && mode !== 'off') return;
+  const dt = Math.min(.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
+  T += dt * 0.12 * Math.pow(25, st.speed / 100);
+  onLevel += ((st.on ? 1 : 0) - onLevel) * Math.min(1, dt * 5);
+  if (st.mode === 1) {  // picture
+    for (let i = 0; i < 192; i++) frame[i] = pic[i] * onLevel;
+    draw(); requestAnimationFrame(demoLoop); return;
+  }
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const cx = x - 3.5 + 2 * Math.sin(T * .4), cy = y - 3.5 + 2 * Math.cos(T * .53);
+    const v = Math.sin(x * .55 + T) + Math.sin(y * .45 - T * 1.3) + Math.sin((x + y) * .35 + T * .7) + Math.sin(Math.hypot(cx, cy) * .9 - T);
+    const c = lut[(Math.floor((v + 4) * 32 + T * 12) % 256 + 256) % 256], i = (y * 8 + x) * 3;
+    frame[i] = c[0] * onLevel; frame[i + 1] = c[1] * onLevel; frame[i + 2] = c[2] * onLevel;
+  }
+  draw();
+  requestAnimationFrame(demoLoop);
+}
+function startDemo(m) { const was = mode; setStatus(m); buildLut(); if (was !== 'demo' && was !== 'off') requestAnimationFrame(demoLoop); }
+
+// ---------- talking to the board ----------
+async function connect() {
+  const gen = ++pollGen;
+  setStatus('connecting');
+  try {
+    const s = await (await req('/api/state', 4000)).json();
+    if (gen !== pollGen) return;
+    const rebuild = !built || s.effects.length !== st.effects.length || s.palettes.length !== st.palettes.length;
+    st = s; if (rebuild) build();
+    fails = 0; setStatus('ok'); loadBoardPicture(); render(); poll(gen);
+    if (st.clock && !st.clock.tz) set({tz: tzPosix()}, true);  // first run: give the board this phone's time zone
+  } catch (e) {
+    if (gen !== pollGen) return;
+    render(); startDemo('demo');
+  }
+}
+async function poll(gen) {
+  if (gen !== pollGen) return;
+  if (document.hidden) { setTimeout(() => poll(gen), 700); return; }
+  try {
+    const b = new Uint8Array(await (await req('/api/frame')).arrayBuffer());
+    if (gen !== pollGen) return;
+    if (b.length >= 192) frame = b;
+    if (mode !== 'ok') { setStatus('ok'); }
+    fails = 0; draw();
+    setTimeout(() => poll(gen), 70);
+  } catch (e) {
+    if (gen !== pollGen) return;
+    if (++fails >= 3 && mode === 'ok') startDemo('off');
+    setTimeout(() => poll(gen), 1200);
+  }
+}
+
+let pending = {}, timer = null, inflight = false;
+function applyLocal(p) {
+  for (const [k, v] of Object.entries(p)) {
+    if (k === 'on') st.on = !!+v;
+    else if (k === 'clockStyle') st.clock.style = +v;
+    else if (k === 'clock24') st.clock.h24 = !!+v;
+    else if (k === 'clockDate') st.clock.date = !!+v;
+    else if (k === 'clockBg') st.clock.bg = !!+v;
+    else if (k === 'tz') st.clock.tz = v;
+    else if (/^c\d$/.test(k)) {
+      const i = +k[1]; st.custom[i] = '#' + v;
+      const cp = st.palettes.find(x => x.name === 'Custom'); if (cp) cp.colors[i] = '#' + v;
+    } else st[k] = +v;
+  }
+  render();
+}
+function set(p, now) {
+  applyLocal(p);
+  if (mode !== 'ok') { if (mode === 'off') toast('Not connected to the grid'); return; }
+  Object.assign(pending, p);
+  if (now) flush(); else if (!timer) timer = setTimeout(flush, 90);
+}
+async function flush() {
+  clearTimeout(timer); timer = null;
+  if (inflight) { timer = setTimeout(flush, 60); return; }
+  const p = pending; pending = {};
+  if (!Object.keys(p).length) return;
+  inflight = true;
+  try {
+    const s = await (await req('/api/set?' + new URLSearchParams(p))).json();
+    if (!Object.keys(pending).length && !dragging) { st = s; render(); }
+  } catch (e) { toast('Could not reach the grid'); }
+  inflight = false;
+}
+
+// ---------- events ----------
+$('#power').onclick = () => set({on: st.on ? 0 : 1}, true);
+$('#fx').onclick = e => { const b = e.target.closest('.fx'); if (b) set({effect: +b.dataset.i}, true); };
+$('#pals').onclick = e => { const b = e.target.closest('.pal'); if (b) set({palette: +b.dataset.i}, true); };
+for (const [id, key, suf] of [['bright', 'brightness', '%'], ['speed', 'speed', '']]) {
+  const el = $('#' + id);
+  el.addEventListener('pointerdown', () => dragging = true);
+  el.addEventListener('input', () => { dragging = true; setSlider(id, +el.value, suf); set({[key]: +el.value}); });
+  el.addEventListener('change', () => { dragging = false; set({[key]: +el.value}, true); });
+}
+[0, 1, 2].forEach(i => $('#c' + i).addEventListener('input', e => set({['c' + i]: e.target.value.slice(1)})));
+$('#themes').onclick = e => { const b = e.target.closest('.theme'); if (!b) return; theme = b.dataset.t; store.set('theme', theme); applyTheme(); };
+const openSheet = () => $('#sheet').classList.add('open');
+const closeSheet = () => $('#sheet').classList.remove('open');
+$('#lookBtn').onclick = openSheet; $('#scrim').onclick = closeSheet; $('#closeSheet').onclick = closeSheet;
+function useHost(v) {
+  v = v.trim(); if (!v) return;
+  host = v; store.set('host', host); closeSheet(); connect();
+}
+$('#connectBtn').onclick = () => useHost($('#host').value);
+$('#connectBtn2').onclick = () => useHost($('#host2').value);
+$('#host').addEventListener('keydown', e => { if (e.key === 'Enter') useHost(e.target.value); });
+$('#host2').addEventListener('keydown', e => { if (e.key === 'Enter') useHost(e.target.value); });
+$('#forget').onclick = async () => {
+  if (mode !== 'ok') { toast('Connect to the grid first'); return; }
+  if (!confirm('Forget the WiFi network? The grid restarts in setup mode and goes offline until you set it up again.')) return;
+  try { await req('/api/wifi/forget'); toast('Grid restarting in setup mode'); closeSheet(); } catch (e) { toast('Could not reach the grid'); }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'ok') req('/api/state').then(r => r.json()).then(s => { st = s; render(); }).catch(() => {}); });
+window.addEventListener('resize', draw);
+
+// ---------- modes ----------
+function renderMode() {
+  const m = st.mode || 0;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', +b.dataset.m === m));
+  $('#effectsPanel').hidden = m !== 0;
+  $('#picturePanel').hidden = m !== 1;
+  $('#clockPanel').hidden = m !== 2;
+  $('#coloursPanel').hidden = m === 1;
+  $('#speedRow').hidden = m === 1;
+  $('#speedLbl').textContent = m === 2 ? 'Scroll speed' : 'Speed';
+  $('#nowEffect').textContent = m === 1 ? 'Picture' : m === 2 ? 'Clock' : (st.effects[st.effect] || '—');
+  if (m === 1) $('#nowPalette').textContent = 'Your design';
+  const c = st.clock || {};
+  document.querySelectorAll('#clockStyle button').forEach(b => b.classList.toggle('on', +b.dataset.v === (c.style || 0)));
+  $('#clock24').checked = !!c.h24; $('#clockDateOn').checked = !!c.date; $('#clockBg').checked = !!c.bg;
+  if (c.now) { const p = c.now.split(/[- :]/).map(Number); clockBase = {ms: Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4], p[5]), at: performance.now()}; }
+  tickClock();
+  drawPaint();
+}
+$('#tabs').onclick = e => { const b = e.target.closest('.tab'); if (b) set({mode: +b.dataset.m}, true); };
+
+// ---------- clock ----------
+const TZ = {
+  'America/New_York': 'EST5EDT,M3.2.0,M11.1.0', 'America/Chicago': 'CST6CDT,M3.2.0,M11.1.0',
+  'America/Denver': 'MST7MDT,M3.2.0,M11.1.0', 'America/Phoenix': 'MST7', 'America/Los_Angeles': 'PST8PDT,M3.2.0,M11.1.0',
+  'America/Anchorage': 'AKST9AKDT,M3.2.0,M11.1.0', 'Pacific/Honolulu': 'HST10', 'America/Toronto': 'EST5EDT,M3.2.0,M11.1.0',
+  'America/Vancouver': 'PST8PDT,M3.2.0,M11.1.0', 'America/Mexico_City': 'CST6', 'America/Sao_Paulo': '<-03>3',
+  'Europe/London': 'GMT0BST,M3.5.0/1,M10.5.0', 'Europe/Dublin': 'GMT0IST,M3.5.0/1,M10.5.0',
+  'Europe/Paris': 'CET-1CEST,M3.5.0,M10.5.0/3', 'Europe/Berlin': 'CET-1CEST,M3.5.0,M10.5.0/3',
+  'Europe/Madrid': 'CET-1CEST,M3.5.0,M10.5.0/3', 'Europe/Rome': 'CET-1CEST,M3.5.0,M10.5.0/3',
+  'Europe/Amsterdam': 'CET-1CEST,M3.5.0,M10.5.0/3', 'Europe/Stockholm': 'CET-1CEST,M3.5.0,M10.5.0/3',
+  'Europe/Athens': 'EET-2EEST,M3.5.0/3,M10.5.0/4', 'Europe/Helsinki': 'EET-2EEST,M3.5.0/3,M10.5.0/4',
+  'Europe/Istanbul': '<+03>-3', 'Europe/Moscow': 'MSK-3', 'Africa/Cairo': 'EET-2EEST,M4.5.5/0,M10.5.4/24',
+  'Africa/Johannesburg': 'SAST-2', 'Africa/Lagos': 'WAT-1', 'Asia/Jerusalem': 'IST-2IDT,M3.4.4/26,M10.5.0',
+  'Asia/Riyadh': '<+03>-3', 'Asia/Baghdad': '<+03>-3', 'Asia/Kuwait': '<+03>-3', 'Asia/Qatar': '<+03>-3',
+  'Asia/Dubai': '<+04>-4', 'Asia/Karachi': 'PKT-5', 'Asia/Kolkata': 'IST-5:30', 'Asia/Dhaka': '<+06>-6',
+  'Asia/Bangkok': '<+07>-7', 'Asia/Jakarta': 'WIB-7', 'Asia/Singapore': '<+08>-8', 'Asia/Shanghai': 'CST-8',
+  'Asia/Hong_Kong': 'HKT-8', 'Asia/Manila': 'PST-8', 'Asia/Tokyo': 'JST-9', 'Asia/Seoul': 'KST-9',
+  'Australia/Perth': 'AWST-8', 'Australia/Brisbane': 'AEST-10', 'Australia/Sydney': 'AEST-10AEDT,M10.1.0,M4.1.0/3',
+  'Australia/Melbourne': 'AEST-10AEDT,M10.1.0,M4.1.0/3', 'Pacific/Auckland': 'NZST-12NZDT,M9.5.0,M4.1.0/3', 'UTC': 'UTC0'
+};
+const phoneZone = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
+function fixedOffsetTz() {  // fallback: this phone's current offset, without daylight-saving rules
+  const o = new Date().getTimezoneOffset(), a = Math.abs(o);
+  return `LOC${o < 0 ? '-' : ''}${Math.floor(a / 60)}${a % 60 ? ':' + String(a % 60).padStart(2, '0') : ''}`;
+}
+let tzName = store.get('tzName', 'auto');
+const tzPosix = () => tzName === 'auto' ? (TZ[phoneZone] || fixedOffsetTz()) : TZ[tzName];
+$('#tzSel').innerHTML = `<option value="auto">Auto (${esc(phoneZone || 'this phone')})</option>` +
+  Object.keys(TZ).map(z => `<option value="${z}">${z.replace(/_/g, ' ').replace('/', ' / ')}</option>`).join('');
+$('#tzSel').value = tzName;
+$('#tzSel').onchange = e => { tzName = e.target.value; store.set('tzName', tzName); set({tz: tzPosix()}, true); };
+$('#clockStyle').onclick = e => { const b = e.target.closest('button'); if (b) set({clockStyle: +b.dataset.v}, true); };
+$('#clock24').onchange = e => set({clock24: e.target.checked ? 1 : 0}, true);
+$('#clockDateOn').onchange = e => set({clockDate: e.target.checked ? 1 : 0}, true);
+$('#clockBg').onchange = e => set({clockBg: e.target.checked ? 1 : 0}, true);
+
+let clockBase = null;
+function tickClock() {
+  let d, utc = true;
+  if (clockBase && mode === 'ok') d = new Date(clockBase.ms + performance.now() - clockBase.at);
+  else if (mode !== 'ok') { d = new Date(); utc = false; }
+  if (!d) { $('#clockNow').textContent = '--:--'; $('#clockDate').textContent = 'Waiting for internet time…'; return; }
+  const h = utc ? d.getUTCHours() : d.getHours(), mi = utc ? d.getUTCMinutes() : d.getMinutes(), s = utc ? d.getUTCSeconds() : d.getSeconds();
+  const h24 = st.clock ? st.clock.h24 : true;
+  const hh = h24 ? String(h).padStart(2, '0') : (h % 12 || 12);
+  $('#clockNow').textContent = `${hh}:${String(mi).padStart(2, '0')}:${String(s).padStart(2, '0')}${h24 ? '' : (h < 12 ? ' AM' : ' PM')}`;
+  $('#clockDate').textContent = d.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', ...(utc ? {timeZone: 'UTC'} : {})}) +
+    (mode === 'ok' ? ' · grid time' : ' · phone time');
+}
+setInterval(() => { if (st.mode === 2) tickClock(); }, 1000);
+setInterval(() => {  // keep the grid's clock in step
+  if (st.mode === 2 && mode === 'ok' && !document.hidden && !Object.keys(pending).length)
+    req('/api/state').then(r => r.json()).then(s => { st = s; render(); }).catch(() => {});
+}, 20000);
+
+// ---------- picture editor ----------
+const pic = new Uint8Array(192);
+const PRESETS = [
+  {rows: ['.XX..XX.', 'XXXXXXXX', 'XXXXXXXX', 'XXXXXXXX', '.XXXXXX.', '..XXXX..', '...XX...', '........'], map: {X: '#ff143c'}},
+  {rows: ['..YYYY..', '.YYYYYY.', 'YYKYYKYY', 'YYYYYYYY', 'YKYYYYKY', 'YYKKKKYY', '.YYYYYY.', '..YYYY..'], map: {Y: '#ffc800', K: '#000000'}},
+  {rows: ['...XX...', '...XX...', 'XXXXXXXX', '.XXXXXX.', '..XXXX..', '.XXXXXX.', '.XX..XX.', 'XX....XX'], map: {X: '#ffb400'}},
+  {rows: ['RRRRRRRR', 'OOOOOOOO', 'YYYYYYYY', 'GGGGGGGG', 'CCCCCCCC', 'BBBBBBBB', 'PPPPPPPP', 'MMMMMMMM'],
+   map: {R: '#ff0000', O: '#ff6400', Y: '#ffdc00', G: '#00e040', C: '#00d0ff', B: '#0040ff', P: '#8000ff', M: '#ff00a0'}},
+  {rows: ['..WWW...', '.WW.....', 'WW......', 'WW......', 'WW......', 'WW......', '.WW.....', '..WWW...'], map: {W: '#fff0a0'}},
+].map(p => { let h = ''; p.rows.forEach(r => [...r].forEach(ch => h += (p.map[ch] || '#000000').slice(1))); return h; });
+const toHex = a => Array.from(a, v => v.toString(16).padStart(2, '0')).join('');
+const fromHex = (h, a) => { for (let i = 0; i < 192; i++) a[i] = parseInt(h.substr(i * 2, 2), 16) || 0; };
+fromHex(PRESETS[0], pic);
+DEMO.mode = 0; DEMO.picture = PRESETS[0];
+DEMO.clock = {style: 0, h24: true, date: true, bg: true, tz: '', synced: false};
+if (!st.clock) Object.assign(st, {mode: 0, picture: DEMO.picture, clock: {...DEMO.clock}});
+
+let picTouched = 0;
+function loadBoardPicture() { if (st.picture && st.picture.length === 384 && Date.now() - picTouched > 3000) fromHex(st.picture, pic); }
+
+const SWATCHES = ['#ffffff', '#ff1e3c', '#ff7a00', '#ffd400', '#2ee34a', '#00d5ff', '#2a5bff', '#9b3cff', '#ff4fd8'];
+let brush = '#ff1e3c', tool = 'pen';
+function renderSwatches() {
+  $('#swatches').innerHTML = SWATCHES.map(c => `<button class="sw${c === brush ? ' on' : ''}" style="--c:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('') +
+    `<button class="sw erase${brush === '#000000' ? ' on' : ''}" data-c="#000000" aria-label="Eraser"></button>` +
+    `<label class="sw swpick${SWATCHES.includes(brush) || brush === '#000000' ? '' : ' on'}" aria-label="Pick any colour"><input type="color" id="brushPick" value="${brush}"></label>`;
+  $('#brushPick').oninput = e => { brush = e.target.value; renderSwatches(); };
+}
+$('#swatches').onclick = e => { const b = e.target.closest('button.sw'); if (b) { brush = b.dataset.c; renderSwatches(); } };
+document.querySelectorAll('.tool[data-tool]').forEach(b => b.onclick = () => {
+  tool = b.dataset.tool; document.querySelectorAll('.tool[data-tool]').forEach(x => x.classList.toggle('on', x === b));
+});
+
+const pc = $('#paint'), pctx = pc.getContext('2d');
+function drawPaint() {
+  if ($('#picturePanel').hidden) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(pc.clientWidth * dpr);
+  if (!W) return;
+  if (pc.width !== W) pc.width = pc.height = W;
+  const c = W / 8, g = Math.max(1, c * .08);
+  pctx.fillStyle = '#05050a'; pctx.fillRect(0, 0, W, W);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+    const i = (y * 8 + x) * 3, r = pic[i], gg = pic[i + 1], b = pic[i + 2];
+    pctx.fillStyle = r + gg + b ? `rgb(${r},${gg},${b})` : 'rgba(255,255,255,.06)';
+    pctx.beginPath(); pctx.roundRect(x * c + g, y * c + g, c - 2 * g, c - 2 * g, c * .18); pctx.fill();
+  }
+}
+const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
+function setPx(x, y, rgb) { const i = (y * 8 + x) * 3; pic[i] = rgb[0]; pic[i + 1] = rgb[1]; pic[i + 2] = rgb[2]; }
+function floodFill(x, y, rgb) {
+  const i0 = (y * 8 + x) * 3, from = [pic[i0], pic[i0 + 1], pic[i0 + 2]];
+  if (from.every((v, k) => v === rgb[k])) return;
+  const stack = [[x, y]];
+  while (stack.length) {
+    const [cx, cy] = stack.pop(); if (cx < 0 || cy < 0 || cx > 7 || cy > 7) continue;
+    const i = (cy * 8 + cx) * 3; if (pic[i] !== from[0] || pic[i + 1] !== from[1] || pic[i + 2] !== from[2]) continue;
+    setPx(cx, cy, rgb); stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+}
+let painting = false, lastCell = -1;
+function cellAt(e) {
+  const r = pc.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * 8), y = Math.floor((e.clientY - r.top) / r.height * 8);
+  return x >= 0 && y >= 0 && x < 8 && y < 8 ? [x, y] : null;
+}
+function paintAt(e) {
+  const c = cellAt(e); if (!c) return;
+  const id = c[1] * 8 + c[0]; if (painting && id === lastCell && tool === 'pen') return; lastCell = id;
+  if (tool === 'fill') floodFill(c[0], c[1], hexRgb(brush)); else setPx(c[0], c[1], hexRgb(brush));
+  picChanged();
+}
+pc.addEventListener('pointerdown', e => { e.preventDefault(); pc.setPointerCapture(e.pointerId); painting = true; lastCell = -1; paintAt(e); });
+pc.addEventListener('pointermove', e => { if (painting && tool === 'pen') paintAt(e); });
+['pointerup', 'pointercancel'].forEach(t => pc.addEventListener(t, () => { painting = false; flushPic(); }));
+
+let picTimer = null, picBusy = false, picAgain = false;
+function picChanged() { picTouched = Date.now(); drawPaint(); if (mode !== 'ok') return; if (!picTimer) picTimer = setTimeout(flushPic, 120); }
+async function flushPic() {
+  clearTimeout(picTimer); picTimer = null;
+  if (mode !== 'ok') return;
+  if (picBusy) { picAgain = true; return; }
+  picBusy = true;
+  try { await req('/api/picture?d=' + toHex(pic)); st.picture = toHex(pic); } catch (e) { toast('Could not send the picture'); }
+  picBusy = false;
+  if (picAgain) { picAgain = false; flushPic(); }
+}
+function showPicture(hex) { fromHex(hex, pic); picChanged(); flushPic(); }
+
+$('#clearBtn').onclick = () => { pic.fill(0); picChanged(); flushPic(); };
+$('#photo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2;
+    // shrink in steps so the 8x8 result keeps the overall colours
+    let src = img, size = s, ssx = sx, ssy = sy;
+    const tmp = document.createElement('canvas'), tctx = tmp.getContext('2d');
+    while (size / 2 > 8) {
+      const n = Math.round(size / 2); tmp.width = tmp.height = n;
+      tctx.imageSmoothingQuality = 'high'; tctx.drawImage(src, ssx, ssy, size, size, 0, 0, n, n);
+      const copy = document.createElement('canvas'); copy.width = copy.height = n; copy.getContext('2d').drawImage(tmp, 0, 0);
+      src = copy; size = n; ssx = ssy = 0;
+    }
+    tmp.width = tmp.height = 8; tctx.imageSmoothingQuality = 'high'; tctx.drawImage(src, ssx, ssy, size, size, 0, 0, 8, 8);
+    const d = tctx.getImageData(0, 0, 8, 8).data;
+    for (let i = 0; i < 64; i++) { pic[i * 3] = d[i * 4]; pic[i * 3 + 1] = d[i * 4 + 1]; pic[i * 3 + 2] = d[i * 4 + 2]; }
+    URL.revokeObjectURL(url); picChanged(); flushPic(); toast('Photo shrunk to 8 × 8');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('Could not open that image'); };
+  img.src = url;
+};
+
+let saved = [];
+try { saved = JSON.parse(store.get('pictures', '[]')) || []; } catch (e) { saved = []; }
+function renderGallery() {
+  const items = [...saved.map((h, i) => ({h, i})), ...PRESETS.map(h => ({h, i: -1}))];
+  $('#gallery').innerHTML = items.map(({h, i}) => `<div class="thumb"><canvas width="8" height="8" data-h="${h}" style="image-rendering:pixelated"></canvas>${i >= 0 ? `<button class="x" data-del="${i}" aria-label="Delete picture">×</button>` : ''}</div>`).join('');
+  $('#gallery').querySelectorAll('canvas').forEach(cv8 => {
+    const id = cv8.getContext('2d').createImageData(8, 8), t = new Uint8Array(192); fromHex(cv8.dataset.h, t);
+    for (let i = 0; i < 64; i++) { id.data[i * 4] = t[i * 3]; id.data[i * 4 + 1] = t[i * 3 + 1]; id.data[i * 4 + 2] = t[i * 3 + 2]; id.data[i * 4 + 3] = 255; }
+    cv8.getContext('2d').putImageData(id, 0, 0);
+  });
+}
+$('#gallery').onclick = e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { if (confirm('Delete this picture from My pictures?')) { saved.splice(+del.dataset.del, 1); store.set('pictures', JSON.stringify(saved)); renderGallery(); } return; }
+  const c = e.target.closest('canvas'); if (c) showPicture(c.dataset.h);
+};
+$('#saveBtn').onclick = () => {
+  const h = toHex(pic); if (saved.includes(h)) { toast('Already in My pictures'); return; }
+  saved.unshift(h); store.set('pictures', JSON.stringify(saved)); renderGallery(); toast('Saved to My pictures');
+};
+window.addEventListener('resize', drawPaint);
+renderSwatches(); renderGallery();
+
+build(); render(); connect();
+</script>
+</body>
+</html>
